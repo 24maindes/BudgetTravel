@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Travel Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Landing Page */
+        .landing-page {
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .landing-page::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-50px, -50px); }
+        }
+
+        .logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: fadeInDown 1s ease;
+            z-index: 1;
+        }
+
+        .site-name {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            animation: fadeInUp 1s ease 0.2s both;
+            z-index: 1;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .tagline {
+            font-size: 24px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.4s both;
+            z-index: 1;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .explore-btn {
+            padding: 18px 50px;
+            font-size: 20px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            animation: fadeInUp 1s ease 0.6s both;
+            z-index: 1;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .explore-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Main Form Page */
+        .main-page {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Results Page */
+        .results-page {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 40px 20px;
+        }
+
+        .results-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .results-header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .results-header h2 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .trip-summary {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .trip-summary h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .summary-value {
+            color: #333;
+        }
+
+        .day-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .day-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .activity-list {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            color: #333;
+        }
+
+        .activity-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .activity-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .activity-time {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .activity-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .activity-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .activity-cost {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .budget-breakdown {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .budget-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .budget-category {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .budget-amount {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .total-budget {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 20px;
+            margin-top: 15px;
+        }
+
+        .total-budget .budget-amount {
+            color: white;
+        }
+
+        .tips-section {
+            background: #fff3cd;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #ffc107;
+        }
+
+        .tips-section h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .tips-section ul {
+            color: #856404;
+            padding-left: 20px;
+        }
+
+        .tips-section li {
+            margin-bottom: 8px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        .back-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .site-name {
+                font-size: 36px;
+            }
+
+            .tagline {
+                font-size: 18px;
+            }
+
+            .logo {
+                font-size: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div class="landing-page" id="landingPage">
+        <div class="logo">✈️</div>
+        <h1 class="site-name">Budget Travel Planner</h1>
+        <p class="tagline">Explore the World Without Breaking the Bank</p>
+        <button class="explore-btn" onclick="showMainPage()">Explore</button>
+    </div>
+
+    <!-- Main Form Page -->
+    <div class="main-page" id="mainPage">
+        <div class="container">
+            <div class="header">
+                <h1>Plan Your Perfect Trip</h1>
+                <p>Fill in the details below and let us create the best budget-friendly itinerary for you</p>
+            </div>
+
+            <form id="travelForm" onsubmit="handleSubmit(event)">
+                <div class="form-group">
+                    <label for="destination">Destination *</label>
+                    <input type="text" id="destination" name="destination" placeholder="Where do you want to go?" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startDate">Start Date *</label>
+                        <input type="date" id="startDate" name="startDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate">End Date *</label>
+                        <input type="date" id="endDate" name="endDate" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="duration">Duration (Days) *</label>
+                    <input type="number" id="duration" name="duration" placeholder="Number of days" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget">Total Budget (₹) *</label>
+                    <input type="number" id="budget" name="budget" placeholder="Enter your budget" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="travelers">Number of Travelers *</label>
+                    <input type="number" id="travelers" name="travelers" placeholder="How many people?" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="travelType">Travel Type *</label>
+                    <select id="travelType" name="travelType" required>
+                        <option value="">Select travel type</option>
+                        <option value="adventure">Adventure</option>
+                        <option value="relaxation">Relaxation</option>
+                        <option value="cultural">Cultural</option>
+                        <option value="family">Family</option>
+                        <option value="romantic">Romantic</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="accommodation">Accommodation Preference</label>
+                    <select id="accommodation" name="accommodation">
+                        <option value="budget">Budget (Hostels, Budget Hotels)</option>
+                        <option value="mid-range">Mid-range (3-star Hotels)</option>
+                        <option value="luxury">Luxury (4-5 star Hotels)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="specificSpots">Specific Places/Attractions (Optional)</label>
+                    <textarea id="specificSpots" name="specificSpots" placeholder="List any specific places you want to visit (e.g., museums, landmarks, beaches)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="preferences">Additional Preferences (Optional)</label>
+                    <textarea id="preferences" name="preferences" placeholder="Any dietary restrictions, accessibility needs, or special requests?"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Generate My Itinerary</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Page -->
+    <div class="results-page" id="resultsPage">
+        <div class="results-container">
+            <div class="results-header">
+                <h2>Your Optimized Travel Plan</h2>
+                <p>Here's your budget-friendly itinerary generated using our greedy algorithm</p>
+            </div>
+
+            <div class="trip-summary">
+                <h3>Trip Summary</h3>
+                <div id="summaryContent"></div>
+            </div>
+
+            <div class="trip-summary">
+                <h3>Day-by-Day Itinerary</h3>
+                <div id="itineraryContent" class="loading">
+                    Processing your request with greedy algorithm...
+                </div>
+            </div>
+
+            <div class="budget-breakdown" id="budgetBreakdown" style="display: none;">
+                <h3>Budget Breakdown</h3>
+                <div id="budgetContent"></div>
+            </div>
+
+            <button class="back-btn" onclick="showMainPage()">Plan Another Trip</button>
+        </div>
+    </div>
+
+    <script>
+        function showMainPage() {
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('mainPage').style.display = 'block';
+            document.getElementById('resultsPage').style.display = 'none';
+        }
+
+        function showResultsPage() {
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('resultsPage').style.display = 'block';
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                destination: document.getElementById('destination').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                duration: document.getElementById('duration').value,
+                budget: document.getElementById('budget').value,
+                travelers: document.getElementById('travelers').value,
+                travelType: document.getElementById('travelType').value,
+                accommodation: document.getElementById('accommodation').value,
+                specificSpots: document.getElementById('specificSpots').value,
+                preferences: document.getElementById('preferences').value
+            };
+
+            // Show results page immediately
+            displaySummary(formData);
+            showResultsPage();
+            
+            // Show loading state
+            document.getElementById('itineraryContent').innerHTML = '<div class="loading">Processing your request with greedy algorithm...</div>';
+
+            // TODO: Send formData to your backend greedy algorithm
+            // Example:
+            // fetch('/api/generate-itinerary', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify(formData)
+            // })
+            // .then(response => response.json())
+            // .then(data => displayItinerary(data))
+            // .catch(error => console.error('Error:', error));
+
+            // Simulating backend response for demo (remove this when connecting real backend)
+            setTimeout(() => {
+                displayItinerary();
+            }, 1500);
+        }
+
+        function displaySummary(data) {
+            const summaryHTML = `
+                <div class="summary-item">
+                    <span class="summary-label">Destination:</span>
+                    <span class="summary-value">${data.destination}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Duration:</span>
+                    <span class="summary-value">${data.duration} days</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Dates:</span>
+                    <span class="summary-value">${data.startDate} to ${data.endDate}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Budget:</span>
+                    <span class="summary-value">₹${data.budget}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Travelers:</span>
+                    <span class="summary-value">${data.travelers} person(s)</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Travel Type:</span>
+                    <span class="summary-value">${data.travelType}</span>
+                </div>
+            `;
+            document.getElementById('summaryContent').innerHTML = summaryHTML;
+        }
+
+        function displayItinerary() {
+            // This function will display the results from your greedy algorithm
+            // For demo purposes, I'm showing a sample itinerary structure
+            
+            // Sample data structure (replace with actual backend response)
+            const sampleItinerary = {
+                days: [
+                    {
+                        day: 1,
+                        date: "2025-11-01",
+                        activities: [
+                            {
+                                time: "09:00 AM",
+                                name: "Arrival & Hotel Check-in",
+                                description: "Check into budget-friendly hotel in city center",
+                                cost: 1500
+                            },
+                            {
+                                time: "11:00 AM",
+                                name: "Local Market Visit",
+                                description: "Explore local markets and street food",
+                                cost: 300
+                            },
+                            {
+                                time: "02:00 PM",
+                                name: "City Museum Tour",
+                                description: "Visit the famous city museum with guided tour",
+                                cost: 200
+                            },
+                            {
+                                time: "06:00 PM",
+                                name: "Sunset Point",
+                                description: "Enjoy scenic sunset views at popular viewpoint",
+                                cost: 0
+                            }
+                        ]
+                    },
+                    {
+                        day: 2,
+                        date: "2025-11-02",
+                        activities: [
+                            {
+                                time: "08:00 AM",
+                                name: "Historical Fort Visit",
+                                description: "Explore ancient fort with amazing architecture",
+                                cost: 250
+                            },
+                            {
+                                time: "12:00 PM",
+                                name: "Local Cuisine Experience",
+                                description: "Authentic local restaurant for lunch",
+                                cost: 400
+                            },
+                            {
+                                time: "03:00 PM",
+                                name: "Beach/Park Relaxation",
+                                description: "Leisure time at scenic beach or park",
+                                cost: 100
+                            },
+                            {
+                                time: "07:00 PM",
+                                name: "Cultural Show",
+                                description: "Traditional dance and music performance",
+                                cost: 350
+                            }
+                        ]
+                    },
+                    {
+                        day: 3,
+                        date: "2025-11-03",
+                        activities: [
+                            {
+                                time: "07:00 AM",
+                                name: "Nature Trek",
+                                description: "Morning trek to nearby hills or nature spot",
+                                cost: 500
+                            },
+                            {
+                                time: "01:00 PM",
+                                name: "Shopping District",
+                                description: "Local handicrafts and souvenir shopping",
+                                cost: 800
+                            },
+                            {
+                                time: "05:00 PM",
+                                name: "Departure",
+                                description: "Check-out and journey back home",
+                                cost: 0
+                            }
+                        ]
+                    }
+                ],
+                budgetBreakdown: {
+                    accommodation: 4500,
+                    food: 2500,
+                    activities: 1700,
+                    transportation: 2000,
+                    miscellaneous: 800
+                }
+            };
+
+            // Build itinerary HTML
+            let itineraryHTML = '';
+            sampleItinerary.days.forEach(day => {
+                itineraryHTML += `
+                    <div class="day-card">
+                        <div class="day-header">
+                            <span>📅</span>
+                            <span>Day ${day.day} - ${new Date(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+                        </div>
+                        <div class="activity-list">
+                `;
+                
+                day.activities.forEach(activity => {
+                    itineraryHTML += `
+                        <div class="activity-item">
+                            <div class="activity-time">⏰ ${activity.time}</div>
+                            <div class="activity-name">${activity.name}</div>
+                            <div class="activity-description">${activity.description}</div>
+                            <div class="activity-cost">💰 ₹${activity.cost}</div>
+                        </div>
+                    `;
+                });
+                
+                itineraryHTML += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Add travel tips
+            itineraryHTML += `
+                <div class="tips-section">
+                    <h4>💡 Budget Travel Tips</h4>
+                    <ul>
+                        <li>Book accommodations in advance for better deals</li>
+                        <li>Use local transportation to save money</li>
+                        <li>Try street food and local eateries</li>
+                        <li>Look for free walking tours and attractions</li>
+                        <li>Travel during off-season for lower prices</li>
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('itineraryContent').innerHTML = itineraryHTML;
+
+            // Build budget breakdown HTML
+            const breakdown = sampleItinerary.budgetBreakdown;
+            const total = Object.values(breakdown).reduce((a, b) => a + b, 0);
+            
+            let budgetHTML = `
+                <div class="budget-item">
+                    <span class="budget-category">🏨 Accommodation</span>
+                    <span class="budget-amount">₹${breakdown.accommodation}</span>
+                </div>
+                <div class="budget-item">
+                    <span class="budget-category">🍽️ Food & Dining</span>
+                    <span class="budget-amount">₹${breakdown.food}</span>
+                </div>
+                <div class="budget-item">
+                    <span class="budget-category">🎯 Activities & Attractions</span>
+                    <span class="budget-amount">₹${breakdown.activities}</span>
+                </div>
+                <div class="budget-item">
+                    <span class="budget-category">🚗 Transportation</span>
+                    <span class="budget-amount">₹${breakdown.transportation}</span>
+                </div>
+                <div class="budget-item">
+                    <span class="budget-category">🛍️ Miscellaneous</span>
+                    <span class="budget-amount">₹${breakdown.miscellaneous}</span>
+                </div>
+                <div class="budget-item total-budget">
+                    <span class="budget-category">💰 Total Estimated Cost</span>
+                    <span class="budget-amount">₹${total}</span>
+                </div>
+            `;
+
+            document.getElementById('budgetContent').innerHTML = budgetHTML;
+            document.getElementById('budgetBreakdown').style.display = 'block';
+
+            // Note: Replace this entire function with your actual backend response processing
+            // Your greedy algorithm should return similar data structure
+        }
+
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').setAttribute('min', today);
+        document.getElementById('endDate').setAttribute('min', today);
+    </script>
+</body>
+</html>
